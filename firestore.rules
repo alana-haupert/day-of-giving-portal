@@ -1,0 +1,63 @@
+rules_version = '2';
+// Access levels for the USU A Day of Giving Partner Portal.
+//   Supervisors: change everything. The two founding supervisors are listed here;
+//                more can be added in config/roles.supervisors from the Manage page.
+//   Admins:      may check off tasks and write notes only for partners whose
+//                partnerAdmins/<partner> list holds their email.
+//   Public:      read-only completion data; no sign-in needed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function rolesDoc() {
+      return /databases/$(database)/documents/config/roles;
+    }
+    function isSup() {
+      return signedIn() && (
+        myEmail() in ['alana.haupert@usu.edu', 'jonathan.young@usu.edu'] ||
+        (exists(rolesDoc()) && myEmail() in get(rolesDoc()).data.supervisors));
+    }
+    function adminsDoc(pid) {
+      return /databases/$(database)/documents/partnerAdmins/$(pid);
+    }
+    function isAdminOf(pid) {
+      return signedIn() && exists(adminsDoc(pid)) && myEmail() in get(adminsDoc(pid)).data.emails;
+    }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isSup();
+    }
+    match /tasks/{id} {
+      allow read: if true;
+      allow write: if isSup();
+    }
+    match /partners/{id} {
+      allow read: if true;
+      allow write: if isSup();
+    }
+    // Who administers each partner. Admin emails are not public.
+    match /partnerAdmins/{pid} {
+      allow read: if isSup() || (signedIn() && myEmail() in resource.data.emails);
+      allow write: if isSup();
+    }
+    // Public completion state: { items: { <taskId>: { done, at } } }
+    match /progress/{pid} {
+      allow read: if true;
+      allow write: if isSup() || isAdminOf(pid);
+    }
+    // Private per-partner detail: who checked what, and notes.
+    match /notes/{pid} {
+      allow read, write: if isSup() || isAdminOf(pid);
+    }
+    // Admin visit log, one doc per signed-in user. Only supervisors and the user can read it.
+    match /activity/{uid} {
+      allow read: if isSup() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid && request.resource.data.email == myEmail();
+    }
+  }
+}

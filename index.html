@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Day of Giving: Partner Portal</title>
+<meta name="description" content="USU A Day of Giving Partner Portal: campus-wide and per-partner preparation progress, partner checklists and contacts for the Day of Giving team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <button class="skip" data-act="skip">Skip to content</button>
+  <div class="top">
+    <div class="brand">A Day of Giving: <span>Partner Portal</span></div>
+    <nav id="nav" aria-label="Main"><a href="#home">Home</a></nav>
+    <div class="signin"><span class="who" id="who"></span><span id="authBtns"></span></div>
+  </div>
+  <div class="band wrap" id="hero"><h1>USU A Day of Giving: Partner Portal</h1><p>Loading campus progress…</p></div>
+</header>
+<main class="band"><div class="wrap" id="main" tabindex="-1" style="outline:none"><p class="empty">Loading…</p></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">This portal needs JavaScript turned on.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

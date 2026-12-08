@@ -1,0 +1,486 @@
+{
+ "tasks": [
+  {
+   "id": "t01",
+   "title": "Name your Day of Giving lead",
+   "detail": "Choose one person who owns your area's planning and is the contact for the Day of Giving team.",
+   "phase": "Planning",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t02",
+   "title": "Choose the funds you'll promote",
+   "detail": "Pick one to three funds and confirm their fund names and numbers.",
+   "phase": "Planning",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t03",
+   "title": "Set a participation or dollar goal",
+   "detail": "Agree on a goal with your leadership so you can track progress on the day.",
+   "phase": "Planning",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t04",
+   "title": "Confirm matches or challenge gifts",
+   "detail": "Line up any donor matches or challenges and get their wording approved.",
+   "phase": "Planning",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t05",
+   "title": "Write your giving page story",
+   "detail": "A short description of each fund and the impact a gift makes.",
+   "phase": "Story & content",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t06",
+   "title": "Submit photos and video",
+   "detail": "Send high-resolution images or a short video for your giving page and social posts.",
+   "phase": "Story & content",
+   "due": "",
+   "link": "https://app.box.com/folder/445380069089",
+   "linkLabel": "Upload photos to Box"
+  },
+  {
+   "id": "t07",
+   "title": "Recruit ambassadors",
+   "detail": "Ask faculty, staff, students and alumni to share on the day.",
+   "phase": "Promotion",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t08",
+   "title": "Schedule emails and social posts",
+   "detail": "Plan a save-the-date, day-of messages and a last-call reminder.",
+   "phase": "Promotion",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t09",
+   "title": "Plan any on-campus activity",
+   "detail": "Booth, event or class visit: reserve space and supplies.",
+   "phase": "Promotion",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t10",
+   "title": "Staff your day-of posting schedule",
+   "detail": "Decide who posts updates and when, including the final hours.",
+   "phase": "Day of giving",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t11",
+   "title": "Send thank-yous to donors",
+   "detail": "Thank donors within a few days and share results with your community.",
+   "phase": "Follow-up",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  },
+  {
+   "id": "t12",
+   "title": "Share results and lessons learned",
+   "detail": "Send totals and notes on what worked to the Day of Giving team.",
+   "phase": "Follow-up",
+   "due": "",
+   "link": "",
+   "linkLabel": ""
+  }
+ ],
+ "partners": [
+  {
+   "id": "p-afs",
+   "name": "AFS",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381761313"
+   }
+  },
+  {
+   "id": "p-alumni",
+   "name": "Alumni Engagement",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383102685"
+   }
+  },
+  {
+   "id": "p-arc",
+   "name": "Aggie Rec Center",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445384293122"
+   }
+  },
+  {
+   "id": "p-arts-sciences",
+   "name": "College of Arts & Sciences",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381770529"
+   }
+  },
+  {
+   "id": "p-athletics",
+   "name": "Athletics",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382752080"
+   }
+  },
+  {
+   "id": "p-blanding",
+   "name": "USU Blanding",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381645457"
+   }
+  },
+  {
+   "id": "p-brigham",
+   "name": "USU Brigham City/Tremonton",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383178866"
+   }
+  },
+  {
+   "id": "p-caps",
+   "name": "Counseling and Psychological Services (CAPS)",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382968459"
+   }
+  },
+  {
+   "id": "p-community",
+   "name": "USU Center for Community",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445384367151"
+   }
+  },
+  {
+   "id": "p-eastern",
+   "name": "USU Eastern",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382624874"
+   }
+  },
+  {
+   "id": "p-eastern-athletics",
+   "name": "USU Eastern Athletics",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382293786"
+   }
+  },
+  {
+   "id": "p-eccles-jones",
+   "name": "Emma Eccles Jones College of Education, Health, and Human Sciences",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381163625"
+   }
+  },
+  {
+   "id": "p-engineering",
+   "name": "College of Engineering",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381698466"
+   }
+  },
+  {
+   "id": "p-extension",
+   "name": "USU Extension",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380885428"
+   }
+  },
+  {
+   "id": "p-global",
+   "name": "Office of Global Engagement",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382406498"
+   }
+  },
+  {
+   "id": "p-grad",
+   "name": "School of Graduate Studies",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383153140"
+   }
+  },
+  {
+   "id": "p-hardship",
+   "name": "Student Emergency Hardship",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382828700"
+   }
+  },
+  {
+   "id": "p-honors",
+   "name": "University Honors Program",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383601294"
+   }
+  },
+  {
+   "id": "p-huntsman",
+   "name": "Jon M. Huntsman School of Business",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381400788"
+   }
+  },
+  {
+   "id": "p-ilwa",
+   "name": "Institute of Land, Water, and Air (ILWA)",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383817595"
+   }
+  },
+  {
+   "id": "p-kaysville",
+   "name": "USU Kaysville",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380064126"
+   }
+  },
+  {
+   "id": "p-libraries",
+   "name": "USU Libraries",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383059654"
+   }
+  },
+  {
+   "id": "p-media",
+   "name": "Student Media",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380323425"
+   }
+  },
+  {
+   "id": "p-mhr",
+   "name": "MHR",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380500825"
+   }
+  },
+  {
+   "id": "p-moab",
+   "name": "USU Moab",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381660049"
+   }
+  },
+  {
+   "id": "p-nehma",
+   "name": "Nora Eccles Harrison Museum of Art (NEHMA)",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382423729"
+   }
+  },
+  {
+   "id": "p-quinney",
+   "name": "S.J. & Jessie E. Quinney College of Agriculture & Natural Resources",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380946819"
+   }
+  },
+  {
+   "id": "p-research",
+   "name": "Office of Research",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382853396"
+   }
+  },
+  {
+   "id": "p-saa",
+   "name": "Student Alumni Association (SAA)",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382274056"
+   }
+  },
+  {
+   "id": "p-slc-orem",
+   "name": "USU Salt Lake/Orem",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382581935"
+   }
+  },
+  {
+   "id": "p-snac",
+   "name": "Student Nutrition Access Center (SNAC)",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382665212"
+   }
+  },
+  {
+   "id": "p-swaner",
+   "name": "Swaner Preserve and EcoCenter",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381271335"
+   }
+  },
+  {
+   "id": "p-tooele",
+   "name": "USU Tooele",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380078728"
+   }
+  },
+  {
+   "id": "p-uintah",
+   "name": "USU Uintah Basin",
+   "category": "Statewide campuses",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445380884838"
+   }
+  },
+  {
+   "id": "p-undergrad-endowment",
+   "name": "Undergrad Endowment",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382970770"
+   }
+  },
+  {
+   "id": "p-upr",
+   "name": "Utah Public Radio (UPR)",
+   "category": "Community groups",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445381676427"
+   }
+  },
+  {
+   "id": "p-vet-med",
+   "name": "College of Veterinary Medicine",
+   "category": "Colleges",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445382094125"
+   }
+  },
+  {
+   "id": "p-veterans",
+   "name": "Aggie Veterans",
+   "category": "Student success",
+   "contact": "",
+   "links": {
+    "t06": "https://app.box.com/folder/445383013666"
+   }
+  }
+ ],
+ "partnerAdmins": {
+  "p-arts-sciences": [
+   "crowdfunding@usu.edu"
+  ]
+ },
+ "config": {
+  "event": {
+   "name": "A Day of Giving",
+   "date": ""
+  },
+  "contacts": {
+   "list": [
+    {
+     "name": "Alana Haupert",
+     "role": "Associate Director of Annual Giving",
+     "email": "alana.haupert@usu.edu",
+     "phone": ""
+    },
+    {
+     "name": "Jonathan Young",
+     "role": "Director of Annual Giving",
+     "email": "jonathan.young@usu.edu",
+     "phone": ""
+    }
+   ]
+  },
+  "roles": {
+   "supervisors": []
+  }
+ }
+}
