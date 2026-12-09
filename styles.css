@@ -77,3 +77,5 @@ header .signin button{background:#ffffff14;border-color:#ffffff66;color:#fff;min
 .panel{max-width:520px}
 .notice{background:var(--accbg);border-radius:10px;padding:12px 14px;margin:0 0 16px}
 .nw{white-space:nowrap}
+.titlerow{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px)}
+.hlogo{flex:none;width:clamp(88px,11vw,150px);height:auto}

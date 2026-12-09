@@ -84,7 +84,8 @@ function renderHero() {
   if (S.view !== 'checklist') {
     const pct = sum(S.partners);
     const title = { manage: 'Manage the portal', activity: 'Admin activity', overview: 'Campus readiness', signin: 'Sign in' }[S.view] || 'USU <span class="nw">A Day of Giving:</span> Partner Portal';
-    h.innerHTML = `<div class="hero"><div><h1>${title}</h1><p>${S.partners.length} campus partner${S.partners.length === 1 ? '' : 's'} · ${S.tasks.length} task${S.tasks.length === 1 ? '' : 's'} each${S.view === 'home' ? ' · <a href="#contact" style="color:#fff">Contact the team</a>' : ''}</p></div><div>${countdown()}</div></div>
+    const logo = S.view === 'home' ? '<img class="hlogo" src="images/dog-logo-white.png" width="697" height="484" alt="A Day of Giving logo">' : '';
+    h.innerHTML = `<div class="hero"><div class="titlerow">${logo}<div><h1>${title}</h1><p>${S.partners.length} campus partner${S.partners.length === 1 ? '' : 's'} · ${S.tasks.length} task${S.tasks.length === 1 ? '' : 's'} each${S.view === 'home' ? ' · <a href="#contact" style="color:#fff">Contact the team</a>' : ''}</p></div></div><div>${countdown()}</div></div>
     <div style="margin-top:20px"><div class="big">${pct}%<small>of all partner tasks complete</small></div><div class="meter"><i style="width:${pct}%"></i></div></div>
     <div class="phases cats">${catGroups(S.partners).map(g => { const cp = sum(g.ps); return `<div class="ph"><b>${esc(g.c)}</b>${g.ps.length} partners · ${cp}%<div class="meter"><i style="width:${cp}%"></i></div></div>`; }).join('')}</div>`;
     return;
