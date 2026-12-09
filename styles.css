@@ -90,3 +90,14 @@ header .signin button{background:#ffffff14;border-color:#ffffff66;color:#fff;min
 .meter i,.mini i{background:var(--sky)}
 .pct{color:light-dark(var(--ink),var(--sky))}
 :root[data-theme=light] .pct{color:var(--ink)}
+/* Roomier header */
+.top{padding:18px max(5vw,16px);gap:14px 36px}
+nav{gap:8px}
+#hero{max-width:1240px;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(36px,5vw,64px)}
+.hero{gap:32px 72px}
+.hero p{margin-top:14px}
+.count{padding:20px 24px}
+.overall{margin-top:clamp(32px,4.5vw,52px)}
+#hero .meter{margin:16px 0 10px}
+.phases{gap:18px 32px;margin-top:clamp(30px,4vw,48px)}
+.ph .meter{margin-top:8px}
