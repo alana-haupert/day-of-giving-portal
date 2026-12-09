@@ -82,3 +82,11 @@ header .signin button{background:#ffffff14;border-color:#ffffff66;color:#fff;min
 .hlogo{flex:none;width:clamp(130px,17vw,220px);height:auto}
 @media(max-width:760px){.hero.home{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.titlerow{flex-direction:column;align-items:flex-start}.hlogo{width:170px}}
+/* USU light blue #00a0df: text only on navy or in dark mode (5.3:1+); fills for progress bars everywhere */
+:root{--sky:#00a0df}
+.brand span{opacity:1;color:var(--sky)}.brand .nw{color:#fff}
+.big{color:var(--sky)}.big small{color:#fff;opacity:.85}
+.count b{color:var(--sky)}
+.meter i,.mini i{background:var(--sky)}
+.pct{color:light-dark(var(--ink),var(--sky))}
+:root[data-theme=light] .pct{color:var(--ink)}
