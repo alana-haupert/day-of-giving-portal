@@ -105,7 +105,7 @@ function renderSignin() {
     return;
   }
   m.innerHTML = S.linkSent
-    ? `<section class="card panel"><h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(S.linkSent)}</b>. Open it on this device to finish signing in. It can take a minute to arrive; check your junk folder too.</p><button data-act="resend">Use a different email</button></section>`
+    ? `<section class="card panel"><h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(S.linkSent)}</b>. Open it on this device to finish signing in. It can take a minute to arrive and often lands in <b>Junk Email</b>, from noreply@usu-day-of-giving-portal.firebaseapp.com. If it does, mark it "Not junk."</p><button data-act="resend">Use a different email</button></section>`
     : `<section class="card panel"><h2>Sign in</h2><p>Supervisors and partner admins sign in with their USU email. No password needed: we'll email you a one-time sign-in link. Everyone else can view campus progress without signing in.</p>
       <form id="fSignin" class="form" style="grid-template-columns:minmax(0,1fr)"><label>USU email<input id="siEmail" type="email" required autocomplete="email" placeholder="name@usu.edu"></label><div><button class="pri">Email me a sign-in link</button></div></form></section>`;
 }
@@ -197,7 +197,7 @@ function renderManage() {
 function inviteText(inv) {
   const p = S.partners.find(x => x.id === inv.pid) || {}, cs = (S.contacts || []).filter(c => c && c.name);
   const subject = `You're an admin for ${p.name} – USU A Day of Giving Partner Portal`;
-  const body = `Hi,\n\nYou've been assigned as an admin for ${p.name} on the USU A Day of Giving Partner Portal. There you can check off your preparation tasks and upload photos and materials.\n\nTo get started:\n1. Open the portal: ${PORTAL}\n2. Click "Sign in" and enter this email address (${inv.email}).\n3. Open the sign-in link we email you. Your list is under "My checklist."\n\n${cs.length ? 'Questions? Contact ' + cs.map(c => c.name + (okEmail(c.email) ? ' (' + c.email + ')' : '')).join(' or ') + '.\n\n' : ''}Thank you,\nThe Day of Giving team`;
+  const body = `Hi,\n\nYou've been assigned as an admin for ${p.name} on the USU A Day of Giving Partner Portal. There you can check off your preparation tasks and upload photos and materials.\n\nTo get started:\n1. Open the portal: ${PORTAL}\n2. Click "Sign in" and enter this email address (${inv.email}).\n3. Open the sign-in link we email you. Your list is under "My checklist."\n\nThe sign-in email comes from noreply@usu-day-of-giving-portal.firebaseapp.com and may land in your Junk folder. If it does, mark it "Not junk" so future links arrive in your inbox.\n\n${cs.length ? 'Questions? Contact ' + cs.map(c => c.name + (okEmail(c.email) ? ' (' + c.email + ')' : '')).join(' or ') + '.\n\n' : ''}Thank you,\nThe Day of Giving team`;
   return { subject, body };
 }
 function invitePanel() {
