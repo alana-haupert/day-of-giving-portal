@@ -90,14 +90,21 @@ header .signin button{background:#ffffff14;border-color:#ffffff66;color:#fff;min
 .meter i,.mini i{background:var(--sky)}
 .pct{color:light-dark(var(--ink),var(--sky))}
 :root[data-theme=light] .pct{color:var(--ink)}
-/* Roomier header */
-.top{padding:18px max(5vw,16px);gap:14px 36px}
-nav{gap:8px}
-#hero{max-width:1240px;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(36px,5vw,64px)}
-.hero{gap:32px 72px}
-.hero p{margin-top:14px}
-.count{padding:20px 24px}
-.overall{margin-top:clamp(32px,4.5vw,52px)}
-#hero .meter{margin:16px 0 10px}
-.phases{gap:18px 32px;margin-top:clamp(30px,4vw,48px)}
-#hero .ph .meter{margin:8px 0 0}
+/* Roomier header (v2: much more space) */
+.top{padding:26px max(5vw,20px);gap:20px 56px}
+.brand{font-size:19px}
+nav{gap:14px}
+nav a{padding:12px 18px}
+.signin{gap:14px}
+#hero{max-width:1280px;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(52px,7vw,96px)}
+.hero{gap:48px 96px}
+#hero h1{line-height:1.25}
+.hero p{margin-top:22px;line-height:1.6}
+.titlerow{gap:clamp(24px,3.5vw,44px)}
+.count{padding:26px 30px}
+.count b{margin-top:6px}
+.overall{margin-top:clamp(52px,7vw,88px)}
+#hero .meter{margin:24px 0 14px}
+.phases{gap:32px 48px;margin-top:clamp(48px,6vw,72px)}
+#hero .ph b{margin-bottom:4px}
+#hero .ph .meter{margin:10px 0 0}
