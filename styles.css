@@ -77,5 +77,8 @@ header .signin button{background:#ffffff14;border-color:#ffffff66;color:#fff;min
 .panel{max-width:520px}
 .notice{background:var(--accbg);border-radius:10px;padding:12px 14px;margin:0 0 16px}
 .nw{white-space:nowrap}
-.titlerow{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px)}
-.hlogo{flex:none;width:clamp(88px,11vw,150px);height:auto}
+.hero.home{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:center}
+.titlerow{display:flex;align-items:center;gap:clamp(16px,2.2vw,28px)}
+.hlogo{flex:none;width:clamp(130px,17vw,220px);height:auto}
+@media(max-width:760px){.hero.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.titlerow{flex-direction:column;align-items:flex-start}.hlogo{width:170px}}
