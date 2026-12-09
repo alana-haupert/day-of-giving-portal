@@ -100,4 +100,4 @@ nav{gap:8px}
 .overall{margin-top:clamp(32px,4.5vw,52px)}
 #hero .meter{margin:16px 0 10px}
 .phases{gap:18px 32px;margin-top:clamp(30px,4vw,48px)}
-.ph .meter{margin-top:8px}
+#hero .ph .meter{margin:8px 0 0}
