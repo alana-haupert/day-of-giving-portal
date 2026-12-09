@@ -73,7 +73,7 @@ function render() {
   ({ home: renderHome, checklist: renderList, overview: renderOverview, activity: renderActivity, manage: renderManage })[S.view]();
 }
 function countdown() {
-  const d = daysTo(S.cfg.date), name = esc(S.cfg.name || 'A Day of Giving');
+  const d = daysTo(S.cfg.date), name = `<span class="nw">${esc(S.cfg.name || 'A Day of Giving')}</span>`;
   if (d === null) return `<div class="count"><b>Date to be set</b>${name}</div>`;
   const txt = d > 1 ? d + ' days to go' : d === 1 ? 'Tomorrow' : d === 0 ? 'Today is the day' : 'Thank you';
   return `<div class="count"><b>${txt}</b>${name} · ${esc(fmt(S.cfg.date))}</div>`;
@@ -82,7 +82,7 @@ function renderHero() {
   const h = $('#hero');
   if (S.view !== 'checklist') {
     const pct = sum(S.partners);
-    const title = { manage: 'Manage the portal', activity: 'Admin activity', overview: 'Campus readiness', signin: 'Sign in' }[S.view] || 'USU A Day of Giving: Partner Portal';
+    const title = { manage: 'Manage the portal', activity: 'Admin activity', overview: 'Campus readiness', signin: 'Sign in' }[S.view] || 'USU <span class="nw">A Day of Giving:</span> Partner Portal';
     h.innerHTML = `<div class="hero"><div><h1>${title}</h1><p>${S.partners.length} campus partner${S.partners.length === 1 ? '' : 's'} · ${S.tasks.length} task${S.tasks.length === 1 ? '' : 's'} each${S.view === 'home' ? ' · <a href="#contact" style="color:#fff">Contact the team</a>' : ''}</p></div><div>${countdown()}</div></div>
     <div style="margin-top:20px"><div class="big">${pct}%<small>of all partner tasks complete</small></div><div class="meter"><i style="width:${pct}%"></i></div></div>
     <div class="phases cats">${catGroups(S.partners).map(g => { const cp = sum(g.ps); return `<div class="ph"><b>${esc(g.c)}</b>${g.ps.length} partners · ${cp}%<div class="meter"><i style="width:${cp}%"></i></div></div>`; }).join('')}</div>`;
