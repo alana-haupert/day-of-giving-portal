@@ -54,7 +54,10 @@ const sum = ps => { const ss = ps.map(p => stats(p.id)), t = ss.reduce((a, s) =>
 const canCheck = pid => !!S.email && (S.sup || S.myPids.includes(pid));
 const myPartners = () => S.partners.filter(p => S.myPids.includes(p.id));
 const roleName = () => S.sup ? 'Supervisor' : S.myPids.length ? 'Admin' : 'Signed in, view only';
-const linkFor = (p, t) => { const o = (p.links || {})[t.id]; return okUrl(o) ? o.trim() : okUrl(t.link) ? t.link.trim() : ''; };
+// Extra buttons for specific tasks: a partner's Box folder, or another page of the portal.
+const TASK_LINKS = { t05: { box: true, label: 'Upload document to Box' }, t08: { href: 'https://alana-haupert.github.io/day-of-giving-portal-usubrand/#social', label: 'Plan your posts on the Social page' } };
+const linkFor = (p, t) => { const o = (p.links || {})[t.id]; return okUrl(o) ? o.trim() : okUrl(t.link) ? t.link.trim() : (TASK_LINKS[t.id] || {}).box ? boxFor(p) : ''; };
+const pageLink = t => { const L = TASK_LINKS[t.id]; return L && L.href ? `<a class="upl" href="${esc(L.href)}">${esc(L.label)} →</a>` : ''; };
 const supList = () => [...new Set([...FOUNDERS, ...((S.roles.supervisors) || [])])];
 
 // ---------- render ----------
@@ -70,7 +73,8 @@ function render() {
   if (S.view === 'signin') return renderSignin();
   if (!['tasks', 'partners', 'progress'].every(k => S.loaded.has(k))) { $('#main').innerHTML = '<p class="empty">Loading…</p>'; return; }
   const ae = document.activeElement;
-  if (ae && $('#main').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !ae.readOnly) { S.dirty = true; return; }
+  if (S.view === S.shownView && ae && $('#main').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && !ae.readOnly) { S.dirty = true; return; } // don't wipe what someone is typing, unless they changed pages
+  S.shownView = S.view;
   S.dirty = false;
   ({ home: renderHome, checklist: renderList, overview: renderOverview, activity: renderActivity, manage: renderManage })[S.view]();
 }
@@ -128,10 +132,10 @@ function taskRow(p, t, ed) {
   const dueTxt = t.due ? (late ? 'Past due · ' : 'Due ') + fmt(t.due) : '';
   const tick = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   const head = `<div class="tt">${esc(t.title)}</div>${dueTxt ? `<span class="due${late ? ' late' : ''}">${esc(dueTxt)}</span>` : '<span></span>'}${t.detail ? `<div class="dt">${esc(t.detail)}</div>` : ''}`;
-  if (!ed) return `<div class="task${d ? ' done' : ''}"><span class="chk ro" role="img" aria-label="${d ? 'Done' : 'Not done yet'}">${tick}</span>${head}${d ? `<div class="meta"><span>Completed ${esc(when(r.at))}</span></div>` : ''}</div>`;
-  const url = linkFor(p, t), up = url ? `<a class="upl" href="${esc(url)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'Open upload folder')} ↗</a>` : '';
+  if (!ed) return `<div class="task${d ? ' done' : ''}"><span class="chk ro" role="img" aria-label="${d ? 'Done' : 'Not done yet'}">${tick}</span>${head}${d || pageLink(t) ? `<div class="meta">${pageLink(t)}${d ? `<span>Completed ${esc(when(r.at))}</span>` : ''}</div>` : ''}</div>`;
+  const url = linkFor(p, t), up = url ? `<a class="upl" href="${esc(url)}" target="_blank" rel="noopener">${esc(t.linkLabel || (TASK_LINKS[t.id] || {}).label || 'Open upload folder')} ↗</a>` : '';
   return `<div class="task${d ? ' done' : ''}"><button class="chk" data-act="toggle" data-t="${esc(t.id)}" aria-pressed="${d}" aria-label="${d ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${tick}</button>${head}
-  <div class="meta">${up}${d ? `<span>Done by ${esc(n.by || 'a partner admin')}, ${esc(when(r.at))}</span>` : ''}${n.note && S.openNote !== k ? `<span>Note: ${esc(n.note)}</span>` : ''}<button data-act="note" data-t="${esc(t.id)}">${S.openNote === k ? 'Close note' : n.note ? 'Edit note' : 'Add note'}</button></div>
+  <div class="meta">${pageLink(t)}${up}${d ? `<span>Done by ${esc(n.by || 'a partner admin')}, ${esc(when(r.at))}</span>` : ''}${n.note && S.openNote !== k ? `<span>Note: ${esc(n.note)}</span>` : ''}<button data-act="note" data-t="${esc(t.id)}">${S.openNote === k ? 'Close note' : n.note ? 'Edit note' : 'Add note'}</button></div>
   ${S.openNote === k ? `<div class="note"><textarea id="note-box" data-t="${esc(t.id)}" aria-label="Note for ${esc(t.title)}" placeholder="Who's on it, links, what's left…">${esc(n.note || '')}</textarea></div>` : ''}${FORMS[t.id] ? taskForm(p, t) : ''}</div>`;
 }
 function renderHome() {
@@ -242,6 +246,27 @@ const FORMS = {
       { k: 'fund' + i, label: `Fund ${i} name`, req: i === 1 },
       { k: 'num' + i, label: `Fund ${i} number` },
       { k: 'why' + i, label: `Fund ${i}: what a gift does`, area: true, ph: 'Example: Every $50 helps a first-generation student buy textbooks.' }]).concat([{ k: 'notes', label: 'Anything else we should know', area: true }])
+  },
+  t03: {
+    name: 'Giving goal',
+    intro: 'Choose a donor goal (how many people give) or a dollar goal (how much is raised), agreed with your leadership.',
+    fields: [
+      { k: 'type', label: 'Goal type', req: true, opts: ['Donor goal (number of donors)', 'Dollar goal (amount raised)'] },
+      { k: 'amount', label: 'Goal', req: true, ph: 'Example: 150 donors or $25,000' },
+      { k: 'notes', label: 'How you chose this goal, or who approved it', area: true }]
+  },
+  t04: {
+    name: 'Matches and challenge gifts',
+    intro: 'Tell us about any donor match or challenge gift for your area. A match doubles gifts up to an amount; a challenge unlocks a gift when a goal is reached.',
+    fields: [
+      { k: 'kind', label: 'Do you have one?', req: true, opts: ['Yes, a match', 'Yes, a challenge', 'Yes, both', 'Still working on it', 'No'] },
+      { k: 'donor', label: 'Donor or source', ph: 'Example: The Smith Family' },
+      { k: 'amount', label: 'Amount', ph: 'Example: $10,000' },
+      { k: 'fund', label: 'Fund it supports', ph: 'Fund name or number' },
+      { k: 'terms', label: 'How it works', area: true, ph: 'Example: Doubles every gift up to $10,000, or unlocks $5,000 when 50 donors give' },
+      { k: 'timing', label: 'When it runs', ph: 'Example: All day, or 6 to 9 p.m. only' },
+      { k: 'wording', label: 'Approved wording and how the donor wants to be recognized', area: true },
+      { k: 'more', label: 'Additional matches or challenges', area: true }]
   }
 };
 const fkey = (pid, tid, k) => pid + '|' + tid + '|' + k;
@@ -250,8 +275,9 @@ const boxFor = p => { const t6 = S.tasks.find(t => t.id === 't06'); return okUrl
 function taskForm(p, t) {
   const F = FORMS[t.id], saved = (S.forms[p.id] || {})[t.id] || {}, box = boxFor(p), open = S.openForm === p.id + '|' + t.id;
   const field = f => { const n = fkey(p.id, t.id, f.k), v = esc(fval(p.id, t.id, f.k)), lab = esc(f.label) + (f.req ? ' *' : '');
+    if (f.opts) return `<label>${lab}<select name="${esc(n)}" data-draft><option value="">Choose one</option>${f.opts.map(o => `<option${fval(p.id, t.id, f.k) === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     return f.area ? `<label class="full">${lab}<textarea name="${esc(n)}" data-draft maxlength="1000" rows="2"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}>${v}</textarea></label>`
-      : `<label>${lab}<input name="${esc(n)}" data-draft maxlength="200" value="${v}"></label>`; };
+      : `<label>${lab}<input name="${esc(n)}" data-draft maxlength="200" value="${v}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}></label>`; };
   return `<div class="tform"><button type="button" class="tftoggle" data-act="formToggle" data-t="${esc(t.id)}" aria-expanded="${open}">${open ? 'Hide' : 'Fill in'} ${esc(F.name.toLowerCase())}${saved.savedAt ? ` <span class="small">· saved ${esc(when(saved.savedAt))}</span>` : ''}</button>
   ${open ? `<form class="form tfform" data-t="${esc(t.id)}"><p class="full small" style="margin:0">${esc(F.intro)}</p>${F.fields.map(field).join('')}
   <div class="full row"><button class="pri">Save answers</button><button type="button" data-act="formDocx" data-t="${esc(t.id)}">Download as Word document</button>${box ? `<a class="upl" href="${esc(box)}" target="_blank" rel="noopener">Open our Box folder ↗</a>` : ''}</div>
