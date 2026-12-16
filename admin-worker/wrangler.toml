@@ -9,5 +9,7 @@ PROJECT_ID = "usu-day-of-giving-portal"
 API_KEY = "AIzaSyBKK7f_27dDicjA3iyJYBvqRvgBIeDo1aY"
 ALLOWED_ORIGINS = "https://alana-haupert.github.io"
 FOUNDERS = "alana.haupert@usu.edu,jonathan.young@usu.edu"
+NOTIFY_TO = "alana.haupert@usu.edu"
+PORTAL_URL = "https://alana-haupert.github.io/day-of-giving-portal-usubrand/"
 
 # Secret, set with: npx wrangler secret put SERVICE_ACCOUNT  (Firebase Admin SDK service-account JSON)
