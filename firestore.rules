@@ -78,5 +78,28 @@ service cloud.firestore {
       allow read, delete: if isSup();
       allow update: if isSup() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
     }
+    // Shared social media calendar. Anyone signed in with a usu.edu email (and supervisors) can see
+    // every partner's planned posts; admins add, edit and delete posts only for their own partner.
+    function isUsu() {
+      return signedIn() && myEmail().matches('.*@usu[.]edu$');
+    }
+    function validPost(d) {
+      return d.keys().hasOnly(['pid', 'date', 'time', 'platform', 'text', 'status', 'by', 'at'])
+        && d.keys().hasAll(['pid', 'date', 'platform', 'text', 'status', 'by', 'at'])
+        && str(d.pid, 1, 80)
+        && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && str(d.get('time', ''), 0, 5)
+        && str(d.platform, 1, 30)
+        && str(d.text, 1, 500)
+        && d.status in ['Idea', 'Drafted', 'Scheduled', 'Posted']
+        && d.by == myEmail()
+        && d.at == request.time;
+    }
+    match /posts/{id} {
+      allow read: if isSup() || isUsu();
+      allow create: if (isSup() || isAdminOf(request.resource.data.pid)) && validPost(request.resource.data);
+      allow update: if (isSup() || isAdminOf(resource.data.pid)) && (isSup() || isAdminOf(request.resource.data.pid)) && validPost(request.resource.data);
+      allow delete: if isSup() || isAdminOf(resource.data.pid);
+    }
   }
 }
