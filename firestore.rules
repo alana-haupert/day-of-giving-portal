@@ -95,6 +95,11 @@ service cloud.firestore {
         && d.by == myEmail()
         && d.at == request.time;
     }
+    // Temporary-password flag, written only by the admin worker (service account bypasses rules).
+    // The person it belongs to reads it after signing in and deletes it once they choose a password.
+    match /tempPw/{email} {
+      allow read, delete: if signedIn() && myEmail() == email;
+    }
     match /posts/{id} {
       allow read: if isSup() || isUsu();
       allow create: if (isSup() || isAdminOf(request.resource.data.pid)) && validPost(request.resource.data);

@@ -1,7 +1,7 @@
 // USU A Day of Giving Partner Portal: static site on GitHub Pages, sign-in and data in Firebase.
 // Access is enforced by firestore.rules; this file only decides what to show.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, signInWithEmailAndPassword, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, getDoc, getDocs, query, where, writeBatch, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -9,6 +9,8 @@ const FOUNDERS = ['alana.haupert@usu.edu', 'jonathan.young@usu.edu'];
 const PHASES = ['Planning', 'Story & content', 'Promotion', 'Day of giving', 'Follow-up'];
 const CATS = ['Colleges', 'Statewide campuses', 'Campus Wide'];
 const PORTAL = location.origin + location.pathname;
+// Cloudflare Worker that creates accounts and sets temporary passwords for supervisors (admin-worker/ in the day-of-giving-portal repo).
+const ADMIN_API = 'https://dog-portal-admin.aday-partner-portal.workers.dev';
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -70,6 +72,7 @@ function render() {
   $('#who').textContent = S.email ? S.email + ' · ' + roleName() : '';
   $('#authBtns').innerHTML = S.email ? '<button data-act="signout">Sign out</button>' : '<button data-act="signin">Sign in</button>';
   renderHero();
+  if (S.mustChange && S.email) return renderNewPw();
   if (S.view === 'signin') return renderSignin();
   if (!['tasks', 'partners', 'progress'].every(k => S.loaded.has(k))) { $('#main').innerHTML = '<p class="empty">Loading…</p>'; return; }
   const ae = document.activeElement;
@@ -105,6 +108,11 @@ function renderHero() {
   <div>${countdown()}</div></div>
   <div class="phases">${groups.map(g => `<div class="ph"><b>${esc(g.n)}</b>${g.s.done}/${g.s.total}<div class="meter"><i style="width:${g.s.pct}%"></i></div></div>`).join('')}</div>`;
 }
+function renderNewPw() {
+  $('#main').innerHTML = `<section class="card panel"><h2>Create your password</h2><p>You signed in with a temporary password. Choose your own password to finish. You'll use it with <b>${esc(S.email)}</b> from now on.</p>
+  <form id="fNewPw" class="form" style="grid-template-columns:minmax(0,1fr)"><input type="email" autocomplete="username" value="${esc(S.email)}" hidden><label>New password<input id="np1" type="password" required minlength="10" autocomplete="new-password" aria-describedby="npHelp"></label><label>Type it again<input id="np2" type="password" required minlength="10" autocomplete="new-password"></label>
+  <p class="small" id="npHelp" style="margin:0">At least 10 characters. A short phrase you'll remember works well, like "Aggies give back 2027".</p><div><button class="pri">Save my password</button></div></form></section>`;
+}
 function renderSignin() {
   const m = $('#main');
   if (S.needEmail) {
@@ -113,8 +121,10 @@ function renderSignin() {
   }
   m.innerHTML = S.linkSent
     ? `<section class="card panel"><h2>Check your email</h2><p>We sent a sign-in link to <b>${esc(S.linkSent)}</b>. Open it on this device to finish signing in. It can take a minute to arrive and often lands in <b>Junk Email</b>, from noreply@usu-day-of-giving-portal.firebaseapp.com. If it does, mark it "Not junk."</p><button data-act="resend">Use a different email</button></section>`
-    : `<section class="card panel"><h2>Sign in</h2><p>Supervisors and partner admins sign in with their USU email. No password needed: we'll email you a one-time sign-in link. Everyone else can view campus progress without signing in.</p>
-      <form id="fSignin" class="form" style="grid-template-columns:minmax(0,1fr)"><label>USU email<input id="siEmail" type="email" required autocomplete="email" placeholder="name@usu.edu"></label><div><button class="pri">Email me a sign-in link</button></div></form></section>`;
+    : `<section class="card panel"><h2>Sign in</h2><p>Supervisors and partner admins sign in with their USU email and password. Everyone else can view campus progress without signing in.</p>
+      <form id="fPw" class="form" style="grid-template-columns:minmax(0,1fr)"><label>USU email<input id="pwEmail" type="email" required autocomplete="username" placeholder="name@usu.edu"></label><label>Password<input id="pwPass" type="password" required autocomplete="current-password"></label><div><button class="pri">Sign in</button></div></form>
+      <p class="small">First time? Use the temporary password the Annual Giving team sent you. You'll choose your own password right after. Forgot your password? Ask the team for a new temporary one.</p>
+      <details class="altsign"><summary>Or get a one-time sign-in link by email</summary><p class="small">The email can take a minute and often lands in Junk.</p><form id="fSignin" class="form" style="grid-template-columns:minmax(0,1fr)"><label>USU email<input id="siEmail" type="email" required autocomplete="email" placeholder="name@usu.edu"></label><div><button class="pri">Email me a sign-in link</button></div></form></details></section>`;
 }
 function renderList() {
   const m = $('#main'), p = S.partners.find(x => x.id === S.pid);
@@ -179,8 +189,8 @@ function renderManage() {
   const empty = !S.tasks.length && !S.partners.length;
   $('#main').innerHTML = `
   ${empty ? `<section class="card notice"><h2>Start with the existing data</h2><p>Import the 12 starter tasks, 38 campus partners, contacts and pending admin invite from the original portal.</p><button class="pri" data-act="import">Import starter data</button></section>` : ''}
-  <section class="card"><h2>Supervisors</h2><p class="small">Supervisors can change everything here. ${FOUNDERS.map(esc).join(' and ')} are always supervisors.</p>
-    <div style="margin:8px 0">${supList().map(em => `<span class="pill">${esc(em)}${FOUNDERS.includes(em) ? '' : `<button data-act="rmSup" data-v="${esc(em)}" aria-label="Remove supervisor ${esc(em)}">×</button>`}</span>`).join('')}</div>
+  <section class="card"><h2>Supervisors</h2><p class="small">Supervisors can change everything here. Use <b>Temporary password</b> to set up someone's sign-in, or to reset a forgotten password. ${FOUNDERS.map(esc).join(' and ')} are always supervisors.</p>
+    <div class="people-list">${supList().map(em => `<div class="prow"><span class="pill">${esc(em)}${FOUNDERS.includes(em) ? '' : `<button data-act="rmSup" data-v="${esc(em)}" aria-label="Remove supervisor ${esc(em)}">×</button>`}</span><button class="cp pwbtn" data-act="tempPw" data-v="${esc(em)}" aria-label="Temporary password for ${esc(em)}">${S.confirm === 'w' + em ? 'Click again to confirm' : 'Temporary password'}</button></div>`).join('')}</div>${pwPanel('sup')}
     <form id="fSup" class="row"><input type="email" id="supEmail" required placeholder="Add a supervisor by email" aria-label="Add a supervisor by email" style="flex:1 1 220px;width:auto"><button class="pri">Add supervisor</button></form></section>
   <section class="card"><h2>Event</h2><form id="fEvent" class="form" style="margin-top:14px"><label>Event name<input id="evName" value="${esc(S.cfg.name || 'A Day of Giving')}"></label><label>Event date<input id="evDate" type="date" value="${esc(S.cfg.date || '')}"></label><div class="full"><button class="pri">Save event</button></div></form></section>
   <section class="card"><h2>Contacts on the home page</h2><p class="small">Leave a row blank to hide it.</p><form id="fContacts">${[0, 1, 2].map(i => { const c = (S.contacts || [])[i] || {}; return `<div class="form" style="margin-bottom:14px"><label>Name<input id="cn${i}" maxlength="80" value="${esc(c.name || '')}"></label><label>Role<input id="cr${i}" maxlength="80" value="${esc(c.role || '')}"></label><label>Email<input id="ce${i}" type="email" maxlength="120" value="${esc(c.email || '')}"></label><label>Phone<input id="cp${i}" type="tel" maxlength="40" value="${esc(c.phone || '')}"></label></div>`; }).join('')}<button class="pri">Save contacts</button></form></section>
@@ -197,20 +207,37 @@ function renderManage() {
   <section class="card"><h2>Campus partners</h2><p class="small">Assign admins by their email. Only assigned admins (and supervisors) can check off a partner's tasks. Admin emails are visible only to supervisors.</p>
   <form id="fPartner" class="form"><label>Partner name<input id="pName" required maxlength="100" placeholder="College of Science"></label><label>Contact or note<input id="pContact" maxlength="140"></label><label>Category<select id="pCat">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label><div class="full"><button class="pri">Add partner</button></div></form>
   <div style="margin-top:16px">${catGroups(S.partners).map(g => `<h3 style="margin:22px 0 4px">${esc(g.c)} (${g.ps.length})</h3>` + g.ps.map(p => `<div class="li" style="display:block"><div class="row" style="justify-content:space-between"><div><b>${esc(p.name)}</b><div class="small">${esc(p.contact || '')}</div></div><div class="row"><select class="pcat" data-p="${esc(p.id)}" aria-label="Category for ${esc(p.name)}" style="width:auto">${CATS.map(c => `<option${catOf(p) === c ? ' selected' : ''}>${c}</option>`).join('')}${catOf(p) === 'Other' ? '<option selected>Other</option>' : ''}</select><button class="dang" data-act="delPartner" data-p="${esc(p.id)}">${S.confirm === 'p' + p.id ? 'Confirm delete' : 'Delete'}</button></div></div>
-    <div style="margin:8px 0">${(S.admins[p.id] || []).map(em => `<span class="pill">${esc(em)}<button data-act="rmAdmin" data-p="${esc(p.id)}" data-v="${esc(em)}" aria-label="Remove admin ${esc(em)}">×</button></span>`).join('') || '<span class="small">No admins assigned yet.</span>'}</div>
+    <div class="people-list">${(S.admins[p.id] || []).map(em => `<div class="prow"><span class="pill">${esc(em)}<button data-act="rmAdmin" data-p="${esc(p.id)}" data-v="${esc(em)}" aria-label="Remove admin ${esc(em)}">×</button></span><button class="cp pwbtn" data-act="tempPw" data-v="${esc(em)}" data-p="${esc(p.id)}" aria-label="Temporary password for ${esc(em)}">${S.confirm === 'w' + em ? 'Click again to confirm' : 'Temporary password'}</button></div>`).join('') || '<span class="small">No admins assigned yet.</span>'}</div>${pwPanel(p.id)}
     ${S.tasks.filter(t => okUrl(t.link)).map(t => `<label style="margin:8px 0">${esc(t.title)}: this partner's folder (optional)<input class="plink" type="url" data-p="${esc(p.id)}" data-t="${esc(t.id)}" placeholder="Uses the task's shared link" value="${esc((p.links || {})[t.id] || '')}"></label>`).join('')}
     <form class="inv row" data-p="${esc(p.id)}" style="margin-top:8px"><input type="email" required maxlength="120" placeholder="Assign an admin by email: name@usu.edu" aria-label="Assign an admin to ${esc(p.name)} by email" style="flex:1 1 220px;width:auto"><button class="pri">Assign &amp; draft invite</button></form>
     ${S.invite && S.invite.pid === p.id ? invitePanel() : ''}</div>`).join('')).join('') || '<p class="small">No partners yet.</p>'}</div></section>`;
 }
+async function makeTempPw(email, where) {
+  try {
+    const r = await fetch(ADMIN_API + '/temp-password', { method: 'POST', headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(j.error || 'Could not set a temporary password. Please try again.'); return; }
+    S.tempPw = { email: j.email, password: j.password, where, created: j.created }; render();
+  } catch (e) { console.error(e); toast('Could not reach the password service. Please try again.'); }
+}
+function pwMessage(t) { return `Hi,\n\nHere is your temporary password for the USU A Day of Giving Partner Portal:\n\n${t.password}\n\n1. Go to ${PORTAL}\n2. Click "Sign in" and enter ${t.email} and the temporary password.\n3. Choose your own password when asked. The temporary one stops working after that.\n\nThank you,\nThe Day of Giving team`; }
+function pwPanel(where) {
+  const t = S.tempPw; if (!t || t.where !== where) return '';
+  return `<div class="card" style="margin:12px 0 0;background:var(--accbg)" role="status"><h3>Temporary password for ${esc(t.email)}</h3>
+  <p class="pwshow"><code>${esc(t.password)}</code><button class="cp" data-act="copyPw" data-v="${esc(t.password)}">Copy password</button></p>
+  <p class="small">${t.created ? 'Their account is ready.' : 'Their old password no longer works and they have been signed out.'} Send this only to them, in Outlook or Teams. It works until they choose their own password. It won't be shown again, but you can always make a new one.</p>
+  <label>Message to send<textarea readonly rows="9" style="font-size:15px">${esc(pwMessage(t))}</textarea></label>
+  <div class="row" style="margin-top:8px"><button data-act="copyPw" data-v="${esc(pwMessage(t))}">Copy message</button><button data-act="closePw">Done</button></div></div>`;
+}
 function inviteText(inv) {
   const p = S.partners.find(x => x.id === inv.pid) || {}, cs = (S.contacts || []).filter(c => c && c.name);
   const subject = `You're an admin for ${p.name} – USU A Day of Giving Partner Portal`;
-  const body = `Hi,\n\nYou've been assigned as an admin for ${p.name} on the USU A Day of Giving Partner Portal. There you can check off your preparation tasks and upload photos and materials.\n\nTo get started:\n1. Open the portal: ${PORTAL}\n2. Click "Sign in" and enter this email address (${inv.email}).\n3. Open the sign-in link we email you. Your list is under "My checklist."\n\nThe sign-in email comes from noreply@usu-day-of-giving-portal.firebaseapp.com and may land in your Junk folder. If it does, mark it "Not junk" so future links arrive in your inbox.\n\n${cs.length ? 'Questions? Contact ' + cs.map(c => c.name + (okEmail(c.email) ? ' (' + c.email + ')' : '')).join(' or ') + '.\n\n' : ''}Thank you,\nThe Day of Giving team`;
+  const body = `Hi,\n\nYou've been assigned as an admin for ${p.name} on the USU A Day of Giving Partner Portal. There you can check off your preparation tasks and upload photos and materials.\n\nTo get started:\n1. Open the portal: ${PORTAL}\n2. Click "Sign in" and enter this email address (${inv.email}) and the temporary password I'll send you in a separate message.\n3. Choose your own password when asked. Your list is under "My checklist."\n\n${cs.length ? 'Questions? Contact ' + cs.map(c => c.name + (okEmail(c.email) ? ' (' + c.email + ')' : '')).join(' or ') + '.\n\n' : ''}Thank you,\nThe Day of Giving team`;
   return { subject, body };
 }
 function invitePanel() {
   const inv = S.invite, { subject, body } = inviteText(inv), mail = `mailto:${inv.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  return `<div class="card" style="margin:12px 0 0;background:var(--accbg)" role="status"><h3>Invite ready for ${esc(inv.email)}</h3><p class="small">They're assigned to this partner and can sign in now.</p>
+  return `<div class="card" style="margin:12px 0 0;background:var(--accbg)" role="status"><h3>Invite ready for ${esc(inv.email)}</h3><p class="small">They're assigned to this partner. Next, click <b>Temporary password</b> next to their email above and send them the password in a separate message.</p>
   <label>Message<textarea readonly rows="10" style="font-size:15px">${esc('Subject: ' + subject + '\n\n' + body)}</textarea></label>
   <div class="row" style="margin-top:8px"><a class="upl" href="${esc(mail)}">Open in email app</a><button data-act="copyInvite">Copy message</button><button data-act="closeInvite">Done</button></div></div>`;
 }
@@ -326,7 +353,7 @@ const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(
 // ---------- events ----------
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, t = b.dataset.t, pid = b.dataset.p, v = b.dataset.v;
-  if (a !== 'delTask' && a !== 'delPartner') S.confirm = null;
+  if (a !== 'tempPw' && a !== 'delTask' && a !== 'delPartner') S.confirm = null;
   if (a === 'skip') { $('#main').focus(); $('#main').scrollIntoView(); }
   else if (a === 'signin') { S.linkSent = null; location.hash = 'signin'; }
   else if (a === 'resend') { S.linkSent = null; render(); }
@@ -341,6 +368,9 @@ document.addEventListener('click', async ev => {
   else if (a === 'moveTask') await moveTask(t, Number(v));
   else if (a === 'formToggle') { const k = S.pid + '|' + t; S.openForm = S.openForm === k ? null : k; render(); }
   else if (a === 'formDocx') await downloadDocx(S.pid, t);
+  else if (a === 'tempPw') { if (S.confirm !== 'w' + v) { S.confirm = 'w' + v; render(); return; } S.confirm = null; await makeTempPw(v, b.dataset.p || 'sup'); }
+  else if (a === 'copyPw') { try { await navigator.clipboard.writeText(v); toast('Copied'); } catch (e) { toast('Copy not available; select the text instead'); } }
+  else if (a === 'closePw') { S.tempPw = null; render(); }
   else if (a === 'editTask') { S.editTask = t; render(); $('#tTitle').focus(); }
   else if (a === 'cancelTask') { S.editTask = null; render(); }
   else if (a === 'delTask') { if (S.confirm !== 't' + t) { S.confirm = 't' + t; render(); return; } S.confirm = null; await run(() => deleteDoc(doc(db, 'tasks', t)), 'Task deleted'); }
@@ -370,6 +400,21 @@ document.addEventListener('submit', async ev => {
     const em = $('#siEmail').value.trim().toLowerCase(); if (!okEmail(em)) { toast('Please enter a valid email address'); return; }
     try { await sendSignInLinkToEmail(auth, em, { url: PORTAL, handleCodeInApp: true }); try { localStorage.setItem('dog-signin-email', em); } catch (e) { } S.linkSent = em; render(); }
     catch (e) { console.error(e); toast('Could not send the sign-in link. Please try again in a minute.'); }
+    return;
+  }
+  if (f.id === 'fPw') {
+    const em = $('#pwEmail').value.trim().toLowerCase(), pw = $('#pwPass').value; if (!okEmail(em) || !pw) { toast('Please enter your email and password'); return; }
+    const btn = f.querySelector('button'); btn.disabled = true;
+    try { await signInWithEmailAndPassword(auth, em, pw); toast('Signed in'); location.hash = 'home'; }
+    catch (e) { console.error(e); btn.disabled = false; toast(e.code === 'auth/too-many-requests' ? 'Too many tries. Please wait a few minutes and try again.' : "That email and password don't match. If you've forgotten your password, ask the Annual Giving team for a new temporary one."); }
+    return;
+  }
+  if (f.id === 'fNewPw') {
+    const a = $('#np1').value, b = $('#np2').value;
+    if (a.length < 10) { toast('Please use at least 10 characters'); return; } if (a !== b) { toast("The two passwords don't match"); return; } if (/^Aggie-[A-Z0-9]{4}-/.test(a)) { toast('Please choose a new password, not the temporary one'); return; }
+    const btn = f.querySelector('button.pri'); btn.disabled = true;
+    try { await updatePassword(auth.currentUser, a); await deleteDoc(doc(db, 'tempPw', S.email)); S.mustChange = false; toast('Password saved. You are all set.'); location.hash = 'home'; render(); }
+    catch (e) { console.error(e); btn.disabled = false; toast(e.code === 'auth/requires-recent-login' ? 'Please sign out, sign in again with your temporary password, and then choose your password.' : e.code === 'auth/weak-password' ? 'Please choose a longer password.' : 'Could not save your password. Please try again.'); }
     return;
   }
   if (f.id === 'fConfirm') { await finishSignIn($('#cfEmail').value.trim().toLowerCase()); return; }
@@ -444,7 +489,11 @@ if (isSignInWithEmailLink(auth, location.href)) {
   let em = null; try { em = localStorage.getItem('dog-signin-email'); } catch (e) { }
   if (em) finishSignIn(em); else { S.needEmail = true; S.view = 'signin'; }
 }
-onAuthStateChanged(auth, u => { S.email = u && u.emailVerified ? String(u.email).toLowerCase() : null; S.uid = u ? u.uid : null; S.authKnown = true; setupScoped(); });
+onAuthStateChanged(auth, u => {
+  S.email = u && u.emailVerified ? String(u.email).toLowerCase() : null; S.uid = u ? u.uid : null; S.authKnown = true; S.mustChange = false;
+  if (S.email) getDoc(doc(db, 'tempPw', S.email)).then(d => { S.mustChange = d.exists(); render(); }).catch(() => { });
+  setupScoped();
+});
 
 function route() {
   if (S.needEmail) { S.view = 'signin'; render(); return; }

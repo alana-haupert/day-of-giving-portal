@@ -1,0 +1,13 @@
+name = "dog-portal-admin"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+PROJECT_ID = "usu-day-of-giving-portal"
+# Public Firebase web API key (same one the website uses); used only to check who is signed in.
+API_KEY = "AIzaSyBKK7f_27dDicjA3iyJYBvqRvgBIeDo1aY"
+ALLOWED_ORIGINS = "https://alana-haupert.github.io"
+FOUNDERS = "alana.haupert@usu.edu,jonathan.young@usu.edu"
+
+# Secret, set with: npx wrangler secret put SERVICE_ACCOUNT  (Firebase Admin SDK service-account JSON)
