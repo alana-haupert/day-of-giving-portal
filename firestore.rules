@@ -59,5 +59,24 @@ service cloud.firestore {
       allow read: if isSup() || (signedIn() && request.auth.uid == uid);
       allow write: if signedIn() && request.auth.uid == uid && request.resource.data.email == myEmail();
     }
+    // Contact requests from the public form. Anyone may submit a new, well-formed request;
+    // only supervisors can read, mark handled or delete them.
+    function str(v, lo, hi) {
+      return v is string && v.size() >= lo && v.size() <= hi;
+    }
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'partner', 'topic', 'message', 'at', 'status'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'message', 'at', 'status'])
+        && str(request.resource.data.name, 1, 100)
+        && str(request.resource.data.email, 3, 120)
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$')
+        && str(request.resource.data.get('partner', ''), 0, 120)
+        && str(request.resource.data.get('topic', ''), 0, 60)
+        && str(request.resource.data.message, 1, 2000)
+        && request.resource.data.at == request.time
+        && request.resource.data.status == 'new';
+      allow read, delete: if isSup();
+      allow update: if isSup() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
   }
 }
