@@ -58,6 +58,7 @@ service cloud.firestore {
     match /activity/{uid} {
       allow read: if isSup() || (signedIn() && request.auth.uid == uid);
       allow write: if signedIn() && request.auth.uid == uid && request.resource.data.email == myEmail();
+      allow delete: if isSup(); // Manage → Restart the portal
     }
     // Contact requests from the public form. Anyone may submit a new, well-formed request;
     // only supervisors can read, mark handled or delete them.
