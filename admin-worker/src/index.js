@@ -18,9 +18,8 @@ export default {
     const cors = allowed.includes(origin) ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'POST, OPTIONS', vary: 'origin' } : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: allowed.includes(origin) ? 204 : 403, headers: cors });
     const url = new URL(req.url);
-    if (req.method !== 'POST' || !['/temp-password', '/notify-request'].includes(url.pathname)) return json({ error: 'Not found' }, 404, cors);
+    if (req.method !== 'POST' || url.pathname !== '/temp-password') return json({ error: 'Not found' }, 404, cors);
     if (!allowed.includes(origin)) return json({ error: 'Origin not allowed' }, 403, cors);
-    if (url.pathname === '/notify-request') return notifyRequest(req, env, cors);
     try {
       // 1. Who is asking? Verify their Firebase ID token with Google.
       const idToken = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
@@ -65,37 +64,6 @@ export default {
     }
   }
 };
-
-// The contact form calls POST /notify-request { id } right after saving a request. The worker
-// checks that the request really exists, is new and recent, and hasn't been announced yet, marks
-// it announced, then emails a short alert (no message text) to NOTIFY_TO through FormSubmit.
-async function notifyRequest(req, env, cors) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const id = String(body.id || '');
-    if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return json({ error: 'Bad id' }, 400, cors);
-    const token = await googleToken(env), H = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-    const docUrl = `https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents/requests/${id}`;
-    const g = await fetch(docUrl, { headers: H });
-    if (!g.ok) return json({ error: 'Not found' }, 404, cors);
-    const d = await g.json(), f = d.fields || {};
-    const at = Date.parse(f.at?.timestampValue || '') || 0;
-    if (f.notified || Date.now() - at > 15 * 60e3) return json({ ok: true, skipped: true }, 200, cors);
-    // Claim it first (only succeeds if nobody changed the request since we read it), so it's sent once.
-    const m = await fetch(`${docUrl}?updateMask.fieldPaths=notified&currentDocument.updateTime=${encodeURIComponent(d.updateTime)}`, { method: 'PATCH', headers: H, body: JSON.stringify({ fields: { notified: { booleanValue: true } } }) });
-    if (!m.ok) return json({ ok: true, skipped: true }, 200, cors);
-    const topic = f.topic?.stringValue || 'Message', partner = f.partner?.stringValue || '';
-    const r = await fetch('https://formsubmit.co/ajax/' + env.NOTIFY_TO, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', referer: env.PORTAL_URL, origin: new URL(env.PORTAL_URL).origin },
-      body: JSON.stringify({ _subject: 'New Partner Portal contact request: ' + topic, _template: 'box', _captcha: 'false',
-        Topic: topic, Area: partner || 'Not given', Next: 'Open the Requests tab to read and reply: ' + env.PORTAL_URL + '#requests' }) });
-    const txt = await r.text();
-    if (!r.ok) console.error('Email failed', r.status, txt.slice(0, 300));
-    return json({ ok: r.ok }, 200, cors);
-  } catch (e) {
-    console.error(e && e.stack || e);
-    return json({ error: 'Something went wrong.' }, 500, cors);
-  }
-}
 
 async function supervisors(env, token) {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${env.PROJECT_ID}/databases/(default)/documents/config/roles`, { headers: { authorization: 'Bearer ' + token } });
