@@ -23,7 +23,7 @@ const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 const ago = t => { if (!t) return ''; const d = Math.floor((today() - new Date(new Date(t).setHours(0, 0, 0, 0))) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 4000); };
 
-const S = { tasks: [], partners: [], prog: {}, notes: {}, admins: {}, act: {}, cfg: {}, contacts: [], roles: { supervisors: [] },
+const S = { draft: {}, forms: {}, openForm: null, tasks: [], partners: [], prog: {}, notes: {}, admins: {}, act: {}, cfg: {}, contacts: [], roles: { supervisors: [] },
   email: null, uid: null, sup: false, myPids: [], pid: null, filter: 'all', view: 'home', loaded: new Set(),
   editTask: null, invite: null, confirm: null, openNote: null, linkSent: null, needEmail: false, scope: '', logged: false };
 
@@ -132,7 +132,7 @@ function taskRow(p, t, ed) {
   const url = linkFor(p, t), up = url ? `<a class="upl" href="${esc(url)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'Open upload folder')} ↗</a>` : '';
   return `<div class="task${d ? ' done' : ''}"><button class="chk" data-act="toggle" data-t="${esc(t.id)}" aria-pressed="${d}" aria-label="${d ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${tick}</button>${head}
   <div class="meta">${up}${d ? `<span>Done by ${esc(n.by || 'a partner admin')}, ${esc(when(r.at))}</span>` : ''}${n.note && S.openNote !== k ? `<span>Note: ${esc(n.note)}</span>` : ''}<button data-act="note" data-t="${esc(t.id)}">${S.openNote === k ? 'Close note' : n.note ? 'Edit note' : 'Add note'}</button></div>
-  ${S.openNote === k ? `<div class="note"><textarea id="note-box" data-t="${esc(t.id)}" aria-label="Note for ${esc(t.title)}" placeholder="Who's on it, links, what's left…">${esc(n.note || '')}</textarea></div>` : ''}</div>`;
+  ${S.openNote === k ? `<div class="note"><textarea id="note-box" data-t="${esc(t.id)}" aria-label="Note for ${esc(t.title)}" placeholder="Who's on it, links, what's left…">${esc(n.note || '')}</textarea></div>` : ''}${FORMS[t.id] ? taskForm(p, t) : ''}</div>`;
 }
 function renderHome() {
   const mine = myPartners();
@@ -231,6 +231,54 @@ async function moveTask(tid, dir) {
   const b = writeBatch(db); g.forEach((x, k) => b.update(doc(db, 'tasks', x.id), { order: (k + 1) * 10 }));
   if (await run(() => b.commit())) requestAnimationFrame(() => { const sel = (d) => document.querySelector(`[data-act="moveTask"][data-t="${tid}"][data-v="${d}"]`); const el = sel(dir); (el && !el.disabled ? el : sel(-dir))?.focus(); });
 }
+
+// ---------- task forms: text boxes saved in the portal, exported as a Word document for Box ----------
+const DOCX = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/+esm';
+const FORMS = {
+  t02: {
+    name: 'Funds to promote',
+    intro: "List the one to three funds you'll promote. Include each fund's exact name and number so we can build your giving page.",
+    fields: [1, 2, 3].flatMap(i => [
+      { k: 'fund' + i, label: `Fund ${i} name`, req: i === 1 },
+      { k: 'num' + i, label: `Fund ${i} number` },
+      { k: 'why' + i, label: `Fund ${i}: what a gift does`, area: true, ph: 'Example: Every $50 helps a first-generation student buy textbooks.' }]).concat([{ k: 'notes', label: 'Anything else we should know', area: true }])
+  }
+};
+const fkey = (pid, tid, k) => pid + '|' + tid + '|' + k;
+const fval = (pid, tid, k) => S.draft[fkey(pid, tid, k)] ?? ((S.forms[pid] || {})[tid] || {})[k] ?? '';
+const boxFor = p => { const t6 = S.tasks.find(t => t.id === 't06'); return okUrl((p.links || {}).t06) ? p.links.t06.trim() : t6 && okUrl(t6.link) ? t6.link.trim() : ''; };
+function taskForm(p, t) {
+  const F = FORMS[t.id], saved = (S.forms[p.id] || {})[t.id] || {}, box = boxFor(p), open = S.openForm === p.id + '|' + t.id;
+  const field = f => { const n = fkey(p.id, t.id, f.k), v = esc(fval(p.id, t.id, f.k)), lab = esc(f.label) + (f.req ? ' *' : '');
+    return f.area ? `<label class="full">${lab}<textarea name="${esc(n)}" data-draft maxlength="1000" rows="2"${f.ph ? ` placeholder="${esc(f.ph)}"` : ''}>${v}</textarea></label>`
+      : `<label>${lab}<input name="${esc(n)}" data-draft maxlength="200" value="${v}"></label>`; };
+  return `<div class="tform"><button type="button" class="tftoggle" data-act="formToggle" data-t="${esc(t.id)}" aria-expanded="${open}">${open ? 'Hide' : 'Fill in'} ${esc(F.name.toLowerCase())}${saved.savedAt ? ` <span class="small">· saved ${esc(when(saved.savedAt))}</span>` : ''}</button>
+  ${open ? `<form class="form tfform" data-t="${esc(t.id)}"><p class="full small" style="margin:0">${esc(F.intro)}</p>${F.fields.map(field).join('')}
+  <div class="full row"><button class="pri">Save answers</button><button type="button" data-act="formDocx" data-t="${esc(t.id)}">Download as Word document</button>${box ? `<a class="upl" href="${esc(box)}" target="_blank" rel="noopener">Open our Box folder ↗</a>` : ''}</div>
+  <p class="full small" style="margin:0">Save keeps your answers in the portal. To send them to the Day of Giving team, download the Word document and drag it into your Box folder.</p></form>` : ''}</div>`;
+}
+async function saveForm(pid, tid) {
+  const F = FORMS[tid], o = {}; for (const f of F.fields) o[f.k] = String(fval(pid, tid, f.k)).trim();
+  const miss = F.fields.find(f => f.req && !o[f.k]); if (miss) { toast('Please fill in ' + miss.label); return false; }
+  const ok = await run(() => setDoc(doc(db, 'notes', pid), { forms: { [tid]: { ...o, savedAt: Date.now(), savedBy: S.email } } }, { merge: true }), 'Answers saved');
+  if (ok) for (const f of F.fields) delete S.draft[fkey(pid, tid, f.k)];
+  return ok;
+}
+async function downloadDocx(pid, tid) {
+  const F = FORMS[tid], p = S.partners.find(x => x.id === pid) || {};
+  try {
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType } = await import(DOCX);
+    const cell = (text, bold) => new TableCell({ width: { size: bold ? 35 : 65, type: WidthType.PERCENTAGE }, children: String(text || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l || ' ', bold })] })) });
+    const rows = F.fields.map(f => new TableRow({ children: [cell(f.label, true), cell(fval(pid, tid, f.k) || '—')] }));
+    const d = new Document({ creator: 'USU A Day of Giving Partner Portal', title: `${p.name} – ${F.name}`, sections: [{ children: [
+      new Paragraph({ text: `${p.name}: ${F.name}`, heading: HeadingLevel.HEADING_1 }),
+      new Paragraph({ children: [new TextRun({ text: `USU A Day of Giving · Prepared ${new Date().toLocaleDateString()}${S.email ? ' by ' + S.email : ''}`, italics: true })] }),
+      new Paragraph({ text: '' }), new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows })] }] });
+    const blob = await Packer.toBlob(d), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `${String(p.name || 'Partner').replace(/[\\/:*?"<>|]/g, '')} - ${F.name}.docx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Word document downloaded. Drag it into your Box folder.');
+  } catch (e) { console.error(e); toast('Could not create the Word document. Please try again.'); }
+}
 async function logVisit() {
   if (S.logged || !S.uid || S.sup || !S.myPids.length) return; S.logged = true;
   try {
@@ -265,6 +313,8 @@ document.addEventListener('click', async ev => {
   else if (a === 'openMine') { S.pid = S.myPids[0]; }
   else if (a === 'import') { b.disabled = true; await importSeed(); }
   else if (a === 'moveTask') await moveTask(t, Number(v));
+  else if (a === 'formToggle') { const k = S.pid + '|' + t; S.openForm = S.openForm === k ? null : k; render(); }
+  else if (a === 'formDocx') await downloadDocx(S.pid, t);
   else if (a === 'editTask') { S.editTask = t; render(); $('#tTitle').focus(); }
   else if (a === 'cancelTask') { S.editTask = null; render(); }
   else if (a === 'delTask') { if (S.confirm !== 't' + t) { S.confirm = 't' + t; render(); return; } S.confirm = null; await run(() => deleteDoc(doc(db, 'tasks', t)), 'Task deleted'); }
@@ -274,6 +324,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'copyInvite') { const { subject, body } = inviteText(S.invite); try { await navigator.clipboard.writeText('Subject: ' + subject + '\n\n' + body); toast('Invite copied'); } catch (e) { toast('Copy not available; select the message text instead'); } }
   else if (a === 'closeInvite') { S.invite = null; render(); }
 });
+document.addEventListener('input', ev => { const el = ev.target; if (el.hasAttribute && el.hasAttribute('data-draft')) S.draft[el.name] = el.value; });
 document.addEventListener('focusout', async ev => {
   if (S.dirty) setTimeout(() => { if (S.dirty) render(); }, 300);
   const el = ev.target; if (el.id !== 'note-box') return;
@@ -301,6 +352,7 @@ document.addEventListener('submit', async ev => {
     if (await run(() => setDoc(doc(db, 'partnerAdmins', pid), { emails: arrayUnion(em) }, { merge: true }))) { S.invite = { pid, email: em }; f.reset(); render(); }
     return;
   }
+  if (f.classList.contains('tfform')) { const btn = f.querySelector('button.pri'); btn.disabled = true; await saveForm(S.pid, f.dataset.t); btn.disabled = false; return; }
   if (f.id === 'fSup') { const em = $('#supEmail').value.trim().toLowerCase(); if (!okEmail(em)) { toast('Please enter a valid email address'); return; } if (await run(() => setDoc(doc(db, 'config', 'roles'), { supervisors: arrayUnion(em) }, { merge: true }), 'Supervisor added')) f.reset(); }
   if (f.id === 'fContacts') {
     const list = [0, 1, 2].map(i => ({ name: $('#cn' + i).value.trim(), role: $('#cr' + i).value.trim(), email: $('#ce' + i).value.trim(), phone: $('#cp' + i).value.trim() })).filter(c => c.name);
@@ -336,16 +388,16 @@ function setupScoped() {
   S.sup = !!S.email && supList().includes(S.email);
   const scope = !S.email ? 'public' : S.sup ? 'sup:' + S.email : 'user:' + S.email;
   if (scope === S.scope) { render(); return; }
-  S.scope = scope; scoped.forEach(u => u()); scoped = []; S.admins = {}; S.notes = {}; S.act = {}; S.myPids = []; S.logged = false;
+  S.scope = scope; scoped.forEach(u => u()); scoped = []; S.admins = {}; S.notes = {}; S.forms = {}; S.act = {}; S.myPids = []; S.logged = false;
   if (S.sup) {
     scoped.push(onSnapshot(collection(db, 'partnerAdmins'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = (d.data().emails || []).map(x => String(x).toLowerCase()); }); S.admins = o; render(); }, failed));
-    scoped.push(onSnapshot(collection(db, 'notes'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data().items || {}; }); S.notes = o; render(); }, failed));
+    scoped.push(onSnapshot(collection(db, 'notes'), s => { const o = {}, f = {}; s.docs.forEach(d => { o[d.id] = d.data().items || {}; f[d.id] = d.data().forms || {}; }); S.notes = o; S.forms = f; render(); }, failed));
     scoped.push(onSnapshot(collection(db, 'activity'), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S.act = o; render(); }, failed));
   } else if (S.email) {
     const noteSubs = {};
     scoped.push(onSnapshot(query(collection(db, 'partnerAdmins'), where('emails', 'array-contains', S.email)), s => {
       S.myPids = s.docs.map(d => d.id);
-      for (const pid of S.myPids) if (!noteSubs[pid]) { noteSubs[pid] = onSnapshot(doc(db, 'notes', pid), n => { S.notes[pid] = n.exists() ? (n.data().items || {}) : {}; render(); }, failed); scoped.push(noteSubs[pid]); }
+      for (const pid of S.myPids) if (!noteSubs[pid]) { noteSubs[pid] = onSnapshot(doc(db, 'notes', pid), n => { S.notes[pid] = n.exists() ? (n.data().items || {}) : {}; S.forms[pid] = n.exists() ? (n.data().forms || {}) : {}; render(); }, failed); scoped.push(noteSubs[pid]); }
       S.pid = S.myPids.includes(S.pid) ? S.pid : (S.myPids[0] || S.pid); render(); logVisit();
     }, failed));
   }

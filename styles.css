@@ -113,3 +113,4 @@ header select{background:#0f2439;border-color:#00a0df;color:#00a0df;font-weight:
 header select option{background:#0f2439;color:#00a0df;font-weight:600}
 header select optgroup{background:#0f2439;color:#fff;font-style:normal}
 .mv{display:flex;flex-direction:column;gap:3px;flex:none}.mv button{min-height:30px;width:38px;padding:0;display:grid;place-items:center;color:var(--ink)}.mv button:disabled{opacity:.35;cursor:default}
+.tform{grid-column:2/4;margin-top:6px}.tftoggle{min-height:36px;font-size:15px}.tfform{margin-top:12px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.tfform textarea{min-height:64px}
