@@ -42,7 +42,8 @@ const ph = t => PHASES.includes(t.phase) ? t.phase : 'Other';
 const catOf = p => CATS.includes(p.category) ? p.category : 'Other';
 const byName = (a, b) => String(a.name).localeCompare(String(b.name));
 const catGroups = list => [...CATS, 'Other'].map(c => ({ c, ps: list.filter(p => catOf(p) === c).sort(byName) })).filter(g => g.ps.length);
-const sorted = () => [...S.tasks].sort((a, b) => (PHASES.indexOf(ph(a)) + 1 || 9) - (PHASES.indexOf(ph(b)) + 1 || 9) || (a.due || '9').localeCompare(b.due || '9') || String(a.title).localeCompare(b.title));
+const ord = t => typeof t.order === 'number' ? t.order : 1e9; // tasks without a set order keep the old due-date/title order, after ordered ones
+const sorted = () => [...S.tasks].sort((a, b) => (PHASES.indexOf(ph(a)) + 1 || 9) - (PHASES.indexOf(ph(b)) + 1 || 9) || ord(a) - ord(b) || (a.due || '9').localeCompare(b.due || '9') || String(a.title).localeCompare(b.title));
 const rec = (pid, tid) => (S.prog[pid] || {})[tid] || {};
 function stats(pid, list = S.tasks) {
   let done = 0, late = 0, last = 0;
@@ -187,7 +188,8 @@ function renderManage() {
   <label>Upload link (optional)<input id="tLink" type="url" placeholder="https://usu.app.box.com/f/…" value="${esc(e.link || '')}"></label>
   <label>Button text<input id="tLabel" maxlength="40" placeholder="Upload photos to Box" value="${esc(e.linkLabel || '')}"></label>
   <div class="full row"><button class="pri">${S.editTask ? 'Save changes' : 'Add task'}</button>${S.editTask ? '<button type="button" data-act="cancelTask">Cancel</button>' : ''}</div></form>
-  <div style="margin-top:16px">${sorted().map(t => `<div class="li"><div><b>${esc(t.title)}</b><div class="small">${esc(ph(t))}${t.due ? ' · due ' + esc(fmt(t.due)) : ''}</div></div><div class="row"><button data-act="editTask" data-t="${esc(t.id)}">Edit</button><button class="dang" data-act="delTask" data-t="${esc(t.id)}">${S.confirm === 't' + t.id ? 'Confirm delete' : 'Delete'}</button></div></div>`).join('') || '<p class="small">No tasks yet.</p>'}</div></section>
+  <p class="small" style="margin-top:16px">Use the arrows to change the order tasks appear in on every partner's checklist. To move a task to a different phase, edit it and change its phase.</p>
+  <div>${[...PHASES, 'Other'].map(n => { const g = sorted().filter(t => ph(t) === n); return g.length ? `<h3 style="margin:20px 0 4px">${esc(n)}</h3>` + g.map((t, i) => `<div class="li"><div class="row" style="flex-wrap:nowrap;gap:12px"><div class="mv"><button data-act="moveTask" data-t="${esc(t.id)}" data-v="-1" aria-label="Move ${esc(t.title)} up"${i ? '' : ' disabled'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button data-act="moveTask" data-t="${esc(t.id)}" data-v="1" aria-label="Move ${esc(t.title)} down"${i < g.length - 1 ? '' : ' disabled'}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div><b>${esc(t.title)}</b><div class="small">${t.due ? 'Due ' + esc(fmt(t.due)) : 'No due date'}</div></div></div><div class="row"><button data-act="editTask" data-t="${esc(t.id)}">Edit</button><button class="dang" data-act="delTask" data-t="${esc(t.id)}">${S.confirm === 't' + t.id ? 'Confirm delete' : 'Delete'}</button></div></div>`).join('') : ''; }).join('') || '<p class="small">No tasks yet.</p>'}</div></section>
   <section class="card"><h2>Campus partners</h2><p class="small">Assign admins by their email. Only assigned admins (and supervisors) can check off a partner's tasks. Admin emails are visible only to supervisors.</p>
   <form id="fPartner" class="form"><label>Partner name<input id="pName" required maxlength="100" placeholder="College of Science"></label><label>Contact or note<input id="pContact" maxlength="140"></label><label>Category<select id="pCat">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label><div class="full"><button class="pri">Add partner</button></div></form>
   <div style="margin-top:16px">${catGroups(S.partners).map(g => `<h3 style="margin:22px 0 4px">${esc(g.c)} (${g.ps.length})</h3>` + g.ps.map(p => `<div class="li" style="display:block"><div class="row" style="justify-content:space-between"><div><b>${esc(p.name)}</b><div class="small">${esc(p.contact || '')}</div></div><div class="row"><select class="pcat" data-p="${esc(p.id)}" aria-label="Category for ${esc(p.name)}" style="width:auto">${CATS.map(c => `<option${catOf(p) === c ? ' selected' : ''}>${c}</option>`).join('')}${catOf(p) === 'Other' ? '<option selected>Other</option>' : ''}</select><button class="dang" data-act="delPartner" data-p="${esc(p.id)}">${S.confirm === 'p' + p.id ? 'Confirm delete' : 'Delete'}</button></div></div>
@@ -220,6 +222,14 @@ async function toggle(tid) {
   b.set(doc(db, 'progress', pid), { items: { [tid]: { done, at } } }, { merge: true });
   b.set(doc(db, 'notes', pid), { items: { [tid]: { done, at, by: S.email } } }, { merge: true });
   await run(() => b.commit());
+}
+async function moveTask(tid, dir) {
+  const t = S.tasks.find(x => x.id === tid); if (!t || !S.sup) return;
+  const g = sorted().filter(x => ph(x) === ph(t)), i = g.findIndex(x => x.id === tid), j = i + dir;
+  if (j < 0 || j >= g.length) return;
+  [g[i], g[j]] = [g[j], g[i]];
+  const b = writeBatch(db); g.forEach((x, k) => b.update(doc(db, 'tasks', x.id), { order: (k + 1) * 10 }));
+  if (await run(() => b.commit())) requestAnimationFrame(() => { const sel = (d) => document.querySelector(`[data-act="moveTask"][data-t="${tid}"][data-v="${d}"]`); const el = sel(dir); (el && !el.disabled ? el : sel(-dir))?.focus(); });
 }
 async function logVisit() {
   if (S.logged || !S.uid || S.sup || !S.myPids.length) return; S.logged = true;
@@ -254,6 +264,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'open') { S.pid = pid; S.openNote = null; location.hash = 'checklist'; render(); }
   else if (a === 'openMine') { S.pid = S.myPids[0]; }
   else if (a === 'import') { b.disabled = true; await importSeed(); }
+  else if (a === 'moveTask') await moveTask(t, Number(v));
   else if (a === 'editTask') { S.editTask = t; render(); $('#tTitle').focus(); }
   else if (a === 'cancelTask') { S.editTask = null; render(); }
   else if (a === 'delTask') { if (S.confirm !== 't' + t) { S.confirm = 't' + t; render(); return; } S.confirm = null; await run(() => deleteDoc(doc(db, 'tasks', t)), 'Task deleted'); }
@@ -299,6 +310,8 @@ document.addEventListener('submit', async ev => {
   if (f.id === 'fEvent') await run(() => setDoc(doc(db, 'config', 'event'), { name: $('#evName').value.trim() || 'A Day of Giving', date: $('#evDate').value }), 'Event saved');
   if (f.id === 'fTask') {
     const id = S.editTask || nid('t'), d = { title: $('#tTitle').value.trim(), detail: $('#tDetail').value.trim(), phase: $('#tPhase').value, due: $('#tDue').value, link: $('#tLink').value.trim(), linkLabel: $('#tLabel').value.trim() };
+    const prev = S.tasks.find(t => t.id === S.editTask), peers = S.tasks.filter(t => ph(t) === ph(d) && t.id !== id);
+    d.order = prev && ph(prev) === ph(d) && typeof prev.order === 'number' ? prev.order : Math.max(0, ...peers.map(ord)) + 10;
     if (!d.title) return; if (d.link && !okUrl(d.link)) { toast('Upload link must start with https://'); return; }
     if (await run(() => setDoc(doc(db, 'tasks', id), d), S.editTask ? 'Task updated' : 'Task added')) { S.editTask = null; render(); }
   }
