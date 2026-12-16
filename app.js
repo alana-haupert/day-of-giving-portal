@@ -7,7 +7,7 @@ import { firebaseConfig } from './firebase-config.js';
 
 const FOUNDERS = ['alana.haupert@usu.edu', 'jonathan.young@usu.edu'];
 const PHASES = ['Planning', 'Story & content', 'Promotion', 'Day of giving', 'Follow-up'];
-const CATS = ['Colleges', 'Statewide campuses', 'Student success', 'Community groups'];
+const CATS = ['Colleges', 'Statewide campuses', 'Campus Wide'];
 const PORTAL = location.origin + location.pathname;
 
 const $ = s => document.querySelector(s);

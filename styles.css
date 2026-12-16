@@ -23,7 +23,7 @@ nav a:hover{opacity:1;background:#ffffff14}nav a[aria-current]{opacity:1;backgro
 .meter{height:14px;background:#ffffff1f;border-radius:99px;overflow:hidden;margin:12px 0 8px}.meter i{display:block;height:100%;background:#7fc0ff;border-radius:99px;transition:width .5s}
 .phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:22px}
 .ph{font-size:13px;color:#c9d6e4}.ph b{display:block;color:#fff;font-weight:600;font-size:14px;overflow-wrap:anywhere}
-.ph .meter{height:6px;margin:6px 0 0}.cats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ph .meter{height:6px;margin:6px 0 0}.cats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
 .pc{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.pct{font:800 18px "Libre Franklin",sans-serif;white-space:nowrap}
 .cp{min-height:32px;padding:0 10px;font-size:14px}.pc a{color:var(--acc);font-weight:600;overflow-wrap:anywhere}

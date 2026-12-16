@@ -113,7 +113,7 @@
   {
    "id": "p-afs",
    "name": "AFS",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445381761313"
@@ -122,7 +122,7 @@
   {
    "id": "p-alumni",
    "name": "Alumni Engagement",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445383102685"
@@ -131,7 +131,7 @@
   {
    "id": "p-arc",
    "name": "Aggie Rec Center",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445384293122"
@@ -149,7 +149,7 @@
   {
    "id": "p-athletics",
    "name": "Athletics",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382752080"
@@ -176,7 +176,7 @@
   {
    "id": "p-caps",
    "name": "Counseling and Psychological Services (CAPS)",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382968459"
@@ -185,7 +185,7 @@
   {
    "id": "p-community",
    "name": "USU Center for Community",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445384367151"
@@ -230,7 +230,7 @@
   {
    "id": "p-extension",
    "name": "USU Extension",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445380885428"
@@ -239,7 +239,7 @@
   {
    "id": "p-global",
    "name": "Office of Global Engagement",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382406498"
@@ -257,7 +257,7 @@
   {
    "id": "p-hardship",
    "name": "Student Emergency Hardship",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382828700"
@@ -266,7 +266,7 @@
   {
    "id": "p-honors",
    "name": "University Honors Program",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445383601294"
@@ -284,7 +284,7 @@
   {
    "id": "p-ilwa",
    "name": "Institute of Land, Water, and Air (ILWA)",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445383817595"
@@ -302,7 +302,7 @@
   {
    "id": "p-libraries",
    "name": "USU Libraries",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445383059654"
@@ -311,7 +311,7 @@
   {
    "id": "p-media",
    "name": "Student Media",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445380323425"
@@ -320,7 +320,7 @@
   {
    "id": "p-mhr",
    "name": "MHR",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445380500825"
@@ -338,7 +338,7 @@
   {
    "id": "p-nehma",
    "name": "Nora Eccles Harrison Museum of Art (NEHMA)",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382423729"
@@ -356,7 +356,7 @@
   {
    "id": "p-research",
    "name": "Office of Research",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382853396"
@@ -365,7 +365,7 @@
   {
    "id": "p-saa",
    "name": "Student Alumni Association (SAA)",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382274056"
@@ -383,7 +383,7 @@
   {
    "id": "p-snac",
    "name": "Student Nutrition Access Center (SNAC)",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382665212"
@@ -392,7 +392,7 @@
   {
    "id": "p-swaner",
    "name": "Swaner Preserve and EcoCenter",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445381271335"
@@ -419,7 +419,7 @@
   {
    "id": "p-undergrad-endowment",
    "name": "Undergrad Endowment",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445382970770"
@@ -428,7 +428,7 @@
   {
    "id": "p-upr",
    "name": "Utah Public Radio (UPR)",
-   "category": "Community groups",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445381676427"
@@ -446,7 +446,7 @@
   {
    "id": "p-veterans",
    "name": "Aggie Veterans",
-   "category": "Student success",
+   "category": "Campus Wide",
    "contact": "",
    "links": {
     "t06": "https://app.box.com/folder/445383013666"
